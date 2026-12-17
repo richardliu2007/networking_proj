@@ -1,4 +1,5 @@
 #pragma once
+#include <unistd.h>
 
 // copying disabled
 class Socket
