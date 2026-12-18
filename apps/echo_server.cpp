@@ -1,9 +1,11 @@
+//echo_server.cpp
 #include <sys/socket.h>
 #include <iostream>
 #include <unistd.h>
 #include <netinet/in.h>
 #include <errno.h>
 #include "../include/socket.h"
+#include "../include/io.h"
 
 // sequentially pull a connection request from the accept queue, indefinitely
 int main()
@@ -78,43 +80,8 @@ int main()
             // data received
             else if (n > 0)
             {
-                int goodSend {};
-                ssize_t remaining {n};
-                while (true)
-                {
-                    ssize_t m = send(connectedSock.get(), &buffer[n-remaining], remaining, MSG_NOSIGNAL);
-                    if (m == -1)
-                    {
-                        // signal interrupt, retry send
-                        if (errno == EINTR)
-                        {
-                            continue;
-                        }
-                        // close connection, indicate bad send
-                        else
-                        {
-                            goodSend = -1;
-                            break;
-                        }
-                    }
-                    // successfully pushed bytes back to kernel
-                    else if (m == remaining)
-                    {
-                        break;
-                    }
-                    // sent 0 bytes; close connection
-                    else if (m == 0)
-                    {
-                        goodSend = -1;
-                        break;
-                    }
-                    else
-                    {
-                        remaining = remaining - m;
-                        continue;
-                    }
-                }
-                if (goodSend == -1)
+                bool okay {send_all(::send, connectedSock.get(), buffer, n)};
+                if (okay == false)
                 {
                     break;
                 }

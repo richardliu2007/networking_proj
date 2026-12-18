@@ -1,3 +1,4 @@
+//echo_client.cpp
 #include <sys/socket.h>
 #include <iostream>
 #include <unistd.h>
@@ -8,18 +9,8 @@
 #include <cstring>
 #include <random>
 #include "../include/socket.h"
+#include "../include/algorithms.h"
 
-
-void generateData(char* buffer, size_t size)
-{
-    std::mt19937 gen {42};
-    std::uniform_int_distribution<int> dist {0, 255};
-
-    for (size_t i = 0; i < size; ++i)
-    {
-        buffer[i] = static_cast<char>(dist(gen));
-    }
-}
 
 // request a connection to the server, then send data
 int main()
